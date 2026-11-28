@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#1E104E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Attendly – Smart Attendance, Performance & Payroll</title>
+
+    <!-- Google Fonts: Archivo Black, Space Grotesk & Space Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Archivo Black"', 'sans-serif'],
+                        sans: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace']
+                    },
+                    colors: {
+                        canvas: '#E8EDF2',
+                        ink: '#1E104E',
+                        candy: {
+                            pink: '#1E104E',
+                            yellow: '#E8EDF2',
+                            mint: '#FFFFFF',
+                            lilac: '#E8EDF2'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    <!-- QRCode Generator & Scanner (jsQR) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body class="nb-canvas text-ink antialiased selection:bg-[#1E104E] selection:text-white">
+
+    <!-- GLOBAL LOADING OVERLAY -->
+    <div id="globalLoader" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E104E]/60">
+        <div class="nb-card bg-white p-6 flex flex-col items-center gap-3 max-w-xs w-full mx-4 nb-shadow-9">
+            <div class="w-12 h-12 rounded-full border-4 border-[#1E104E] border-t-[#1E104E] animate-spin"></div>
+            <p id="loaderText" class="text-sm font-bold text-ink text-center font-mono">Memproses data...</p>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer"
+        class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 1: LOGIN SCREEN (CANDY NEUBRUTALISM)                              -->
+    <!-- ====================================================================== -->
+    <section id="loginView" class="min-h-screen flex items-center justify-center nb-canvas px-4 py-8 relative">
+        <div class="w-full max-w-md nb-card bg-white p-7 sm:p-9 nb-shadow-9 relative">
+            <!-- Sticker Badge -->
+            <div
+                class="nb-sticker bg-[#E8EDF2] text-ink font-mono text-[11px] font-bold px-3 py-1 -top-3.5 right-6 rotate-2">
+                HR SUITE v2.0
+            </div>
+
+            <div class="flex items-center gap-3.5 mb-6">
+                <div
+                    class="w-13 h-13 w-12 h-12 rounded-[14px] bg-[#1E104E] nb-border nb-shadow-4 flex items-center justify-center text-ink">
+                    <i class="fa-solid fa-fingerprint text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-display tracking-tight text-ink uppercase">Attendly</h1>
+                    <p class="text-xs font-mono font-bold text-ink/70">Smart HR &amp; Payroll OS</p>
+                </div>
+            </div>
+
+            <div class="mb-6 p-3.5 rounded-[14px] bg-[#E8EDF2] nb-border">
+                <h2 class="text-base font-display text-ink">Masuk Ruang Kerja</h2>
+                <p class="text-xs font-medium text-ink mt-1">Gunakan kredensial <span class="font-bold underline">Admin
+                        HRD</span> atau <span class="font-bold underline">Karyawan</span> dari Google Sheets.</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label
+                        class="block text-xs font-mono font-bold uppercase tracking-wider text-ink mb-1.5">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-ink">
+                            <i class="fa-solid fa-user text-sm"></i>
+                        </span>
+                        <input type="text" id="loginUsername" required autocomplete="username"
+                            placeholder="Masukkan username..."
+                            class="nb-input w-full pl-10 pr-4 py-3 text-sm font-bold text-ink bg-white" />
+                    </div>
+                </div>
+
+                <div>
+                    <label
+                        class="block text-xs font-mono font-bold uppercase tracking-wider text-ink mb-1.5">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-ink">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </span>
+                        <input type="password" id="loginPassword" required autocomplete="current-password"
+                            placeholder="Masukkan password..."
+                            class="nb-input w-full pl-10 pr-11 py-3 text-sm font-bold text-ink bg-white" />
+                        <button type="button" id="togglePassBtn"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink hover:opacity-70">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="nb-btn w-full py-3.5 px-4 bg-[#1E104E] text-ink font-display text-sm uppercase tracking-wide flex items-center justify-center gap-2 nb-shadow-4">
+                    <span>Masuk Sekarang</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================== -->
+    <!-- VIEW 2: MAIN APPLICATION SHELL                                         -->
+    <!-- ====================================================================== -->
+    <div id="appShell" class="hidden min-h-screen flex nb-canvas">
+
+        <!-- AUTO-EXPANDING DESKTOP SIDEBAR (Compact Icon Mode -> Hover Expand) -->
+        <aside id="desktopSidebar"
+            class="nb-sidebar hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r-2 border-[#1E104E] z-30">
+            <!-- Brand Header -->
+            <div class="p-4 flex items-center gap-3 border-b-2 border-[#1E104E] h-[76px] shrink-0 overflow-hidden">
+                <div
+                    class="w-11 h-11 rounded-[14px] bg-[#1E104E] nb-border nb-shadow-4 flex items-center justify-center text-ink shrink-0">
+                    <i class="fa-solid fa-fingerprint text-lg"></i>
+                </div>
+                <div class="sidebar-label min-w-0">
+                    <span
+                        class="font-display text-lg tracking-tight text-ink block leading-none uppercase">Attendly</span>
+                    <span id="sidebarCompanyTag"
+                        class="text-[11px] font-mono font-bold text-ink/70 block mt-1 truncate">HR Tech
+                        Suite</span>
+                </div>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="p-3 border-b-2 border-[#1E104E] shrink-0 overflow-hidden">
+                <div class="p-2 rounded-[14px] bg-[#E8EDF2] nb-border flex items-center gap-3">
+                    <div id="sidebarUserAvatar"
+                        class="w-9 h-9 rounded-[10px] bg-white nb-border flex items-center justify-center font-display text-xs text-ink shrink-0">
+                        AD
+                    </div>
+                    <div class="sidebar-label min-w-0 flex-1">
+                        <p id="sidebarUserName" class="text-xs font-bold text-ink truncate">User</p>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span id="sidebarUserRoleBadge"
+                                class="nb-pill px-2 py-0.5 text-[10px] font-mono font-bold bg-white text-ink">
+                                Admin HRD
+                            </span>
+                            <span id="sidebarUserTier"
+                                class="text-[10px] font-mono font-bold text-ink truncate">Pimpinan</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav id="sidebarNav" class="flex-1 p-3 space-y-2 overflow-y-auto overflow-x-hidden">
+                <button data-nav="dashboard" title="Dashboard"
+                    class="nav-item active w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Dashboard</span>
+                </button>
+
+                <button data-nav="attendance" title="Digital Attendance"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-camera-retro w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Digital Attendance</span>
+                </button>
+
+                <button data-nav="employees" data-admin-only="true" title="Employee & QR Card"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-users-gear w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Employee &amp; QR Card</span>
+                </button>
+
+                <button data-nav="performance" title="Daily Performance"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-bolt w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Daily Performance</span>
+                </button>
+
+                <button data-nav="payroll" data-admin-only="true" title="Payroll Management"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-wallet w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Payroll Management</span>
+                </button>
+
+                <button data-nav="invoices" title="Invoice Generator"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-base shrink-0"></i>
+                    <span id="navInvoiceLabel" class="sidebar-label truncate">Invoice Generator</span>
+                </button>
+
+                <button data-nav="reports" data-admin-only="true" title="Reports & Settings"
+                    class="nav-item w-full flex items-center gap-3.5 px-3 py-3 rounded-[14px] text-xs font-bold">
+                    <i class="fa-solid fa-sliders w-5 text-center text-base shrink-0"></i>
+                    <span class="sidebar-label truncate">Reports &amp; Settings</span>
+                </button>
+            </nav>
+
+            <!-- Logout Footer -->
+            <div class="p-3 border-t-2 border-[#1E104E] shrink-0 overflow-hidden">
+                <button onclick="logoutUser()" title="Keluar Sesi"
+                    class="nb-btn w-full flex items-center justify-center gap-2.5 px-3 py-2.5 bg-[#E8EDF2] text-ink text-xs font-bold">
+                    <i class="fa-solid fa-right-from-bracket shrink-0"></i>
+                    <span class="sidebar-label truncate">Keluar Sesi</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER (Matches Compact Sidebar Width on Desktop) -->
+        <div id="mainContentWrapper"
+            class="flex-1 lg:pl-[82px] flex flex-col min-h-screen pb-24 lg:pb-8 transition-all duration-300">
+
+            <!-- TOP HEADER BAR WITH REAL-TIME SPACE MONO TIMESTAMP -->
+            <header
+                class="sticky top-0 z-20 bg-[#E8EDF2]/95 backdrop-blur-xs border-b-2 border-[#1E104E] px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button id="mobileDrawerBtn"
+                            class="lg:hidden nb-btn w-10 h-10 bg-[#1E104E] text-ink flex items-center justify-center nb-shadow-4">
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 id="pageTitle"
+                                    class="text-lg sm:text-xl font-display text-ink tracking-tight uppercase">Dashboard
+                                </h2>
+                                <span
+                                    class="nb-pill hidden sm:inline-block px-2.5 py-0.5 text-[10px] font-mono font-bold bg-[#FFFFFF] text-ink">LIVE</span>
+                            </div>
+                            <p id="pageSubtitle" class="text-xs font-medium text-ink/75 hidden sm:block">Ringkasan
+                                kehadiran, kinerja
+                                otomatis, dan penggajian</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 sm:gap-3 ml-auto">
+                        <!-- Schedule Pill (Friday 16:30 vs Mon-Thu 16:00) -->
+                        <div id="schedulePill"
+                            class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#E8EDF2] nb-border text-xs font-mono font-bold text-ink">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="schedulePillText">Senin–Kamis: 08:00–16:00</span>
+                        </div>
+
+                        <!-- REAL-TIME LOCAL TIMESTAMP WIDGET (Space Mono) -->
+                        <div id="liveTimestampBox"
+                            class="px-3.5 py-1.5 rounded-[14px] bg-white nb-border nb-shadow-4 flex items-center gap-3">
+                            <div class="w-2.5 h-2.5 rounded-full bg-[#1E104E] nb-border animate-pulse shrink-0"></div>
+                            <div class="font-mono leading-tight text-right">
+                                <div id="liveClockTime" class="text-sm sm:text-base font-bold text-ink tracking-wider">
+                                    00:00:00</div>
+                                <div id="liveClockDate" class="text-[10px] sm:text-[11px] font-bold text-ink/75">Memuat
+                                    tanggal...</div>
+                            </div>
+                        </div>
+
+                        <button onclick="refreshAppData()" title="Segarkan Data"
+                            class="nb-btn w-10 h-10 bg-[#E8EDF2] text-ink flex items-center justify-center nb-shadow-4">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- DYNAMIC PAGE SECTIONS -->
+            <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1600px] w-full mx-auto">
+
+                <!-- ================================================================ -->
+                <!-- SECTION 1: DASHBOARD                                             -->
+                <!-- ================================================================ -->
+                <section id="sec-dashboard" class="app-section space-y-6">
+                    <!-- Asymmetric Candy KPI Stat Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-5">
+                        <!-- KPI 1: Hot Pink -->
+                        <div class="xl:col-span-3 nb-card bg-[#1E104E] p-5 nb-shadow-6 relative">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-ink"
+                                    id="kpi1Label">Kehadiran
+                                    Hari Ini</span>
+                                <span
+                                    class="w-9 h-9 rounded-full bg-white nb-border text-ink flex items-center justify-center">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="kpi1Value" class="text-2xl sm:text-3xl font-display text-ink">0</span>
+                                <span id="kpi1Sub"
+                                    class="nb-pill px-2 py-0.5 bg-white text-[10px] font-mono font-bold text-ink">Tepat
+                                    waktu</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 2: Canary Yellow -->
+                        <div class="xl:col-span-3 nb-card bg-[#E8EDF2] p-5 nb-shadow-6">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-ink"
+                                    id="kpi2Label">Total
+                                    Keterlambatan</span>
+                                <span
+                                    class="w-9 h-9 rounded-full bg-white nb-border text-ink flex items-center justify-center">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="kpi2Value" class="text-2xl sm:text-3xl font-display text-ink">0 mnt</span>
+                                <span id="kpi2Sub" class="text-xs font-mono font-bold text-ink/80">Bulan ini</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 3: Mint Green -->
+                        <div class="xl:col-span-3 nb-card bg-[#FFFFFF] p-5 nb-shadow-6">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-ink"
+                                    id="kpi3Label">Rata Skor
+                                    Kinerja</span>
+                                <span
+                                    class="w-9 h-9 rounded-full bg-white nb-border text-ink flex items-center justify-center">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-2">
+                                <span id="kpi3Value" class="text-2xl sm:text-3xl font-display text-ink">0</span>
+                                <span id="kpi3Sub"
+                                    class="nb-pill px-2 py-0.5 bg-white text-[10px] font-mono font-bold text-ink">/ 100
+                                    PTS</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: Soft Lilac -->
+                        <div class="xl:col-span-3 nb-card bg-[#E8EDF2] p-5 nb-shadow-6">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-mono font-bold uppercase tracking-wider text-ink"
+                                    id="kpi4Label">Total
+                                    Penggajian</span>
+                                <span
+                                    class="w-9 h-9 rounded-full bg-white nb-border text-ink flex items-center justify-center">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                </span>
+                            </div>
+                            <div class="mt-3">
+                                <span id="kpi4Value" class="text-xl sm:text-2xl font-display text-ink block truncate">Rp
+                                    0</span>
+                                <span id="kpi4Sub"
+                                    class="text-[11px] font-mono font-bold text-ink/80 mt-0.5 block">Terintegrasi
+                                    Payroll</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts + Progress Ring & Schedule -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Performance Trend Chart -->
+                        <div class="lg:col-span-7 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Grafik Skor Kinerja</h3>
+                                    <p class="text-xs font-medium text-ink/70">Evaluasi otomatis jam kerja &amp; laporan
+                                        harian</p>
+                                </div>
+                                <span
+                                    class="nb-pill px-3 py-1 bg-[#E8EDF2] text-ink text-xs font-mono font-bold">AUTO-SCORING</span>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Progress Ring & Today Schedule -->
+                        <div
+                            class="lg:col-span-5 nb-card bg-white p-5 sm:p-6 nb-shadow-6 flex flex-col justify-between relative">
+                            <div
+                                class="nb-sticker bg-[#FFFFFF] text-ink font-mono text-[10px] font-bold px-2.5 py-0.5 -top-3 right-5 -rotate-2">
+                                JUMAT 16:30
+                            </div>
+
+                            <div>
+                                <h3 class="text-base font-display text-ink uppercase">Indeks Kepatuhan</h3>
+                                <p class="text-xs font-medium text-ink/70">Target jam kerja optimal perusahaan</p>
+                            </div>
+
+                            <div class="my-4 flex flex-wrap items-center justify-center gap-6">
+                                <div class="relative w-32 h-32 flex items-center justify-center">
+                                    <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120">
+                                        <circle cx="60" cy="60" r="48" stroke="#1E104E" stroke-width="12"
+                                            fill="#E8EDF2" />
+                                        <circle id="scoreProgressCircle" cx="60" cy="60" r="48" stroke="#1E104E"
+                                            stroke-width="10" fill="none" stroke-dasharray="301.6"
+                                            stroke-dashoffset="301.6" stroke-linecap="round"
+                                            class="transition-all duration-700" />
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span id="ringScoreValue" class="text-xl font-display text-ink">0%</span>
+                                        <span class="text-[10px] font-mono font-bold uppercase text-ink/70">Skor</span>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-2.5 text-xs">
+                                    <div class="p-2.5 rounded-[14px] bg-[#E8EDF2] nb-border">
+                                        <span class="text-ink/70 font-bold block">Senin – Kamis</span>
+                                        <span class="font-bold text-ink font-mono">08:00 – 16:00</span>
+                                    </div>
+                                    <div class="p-2.5 rounded-[14px] bg-[#E8EDF2] nb-border">
+                                        <span class="text-ink font-bold block">Khusus Jumat</span>
+                                        <span class="font-bold text-ink font-mono">08:00 – 16:30</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div
+                                class="pt-3 border-t-2 border-[#1E104E] flex items-center justify-between text-xs font-mono">
+                                <span class="font-bold text-ink/70">Jadwal Server:</span>
+                                <span id="dashServerDayBadge" class="font-bold text-ink">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Attendance Calendar & Hierarchy Overview -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-6 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Kalender Kehadiran</h3>
+                                    <p class="text-xs font-medium text-ink/70">Mint: Hadir | Kuning: Terlambat | Pink:
+                                        Hari Ini</p>
+                                </div>
+                                <span id="calendarMonthLabel"
+                                    class="nb-pill text-xs font-mono font-bold px-3 py-1 bg-[#E8EDF2] text-ink"></span>
+                            </div>
+                            <div id="attendanceCalendarGrid"
+                                class="grid grid-cols-7 gap-1.5 text-center text-xs font-mono"></div>
+                        </div>
+
+                        <div class="lg:col-span-6 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 id="dashHierarchyTitle" class="text-base font-display text-ink uppercase">
+                                        Pemantauan Berjenjang
+                                    </h3>
+                                    <p id="dashHierarchySub" class="text-xs font-medium text-ink/70">Pimpinan hingga
+                                        Staf</p>
+                                </div>
+                            </div>
+                            <div id="dashHierarchyList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 2: DIGITAL ATTENDANCE (ACTIVE CAMERA, RETAKE, CONFIRM)   -->
+                <!-- ================================================================ -->
+                <section id="sec-attendance" class="app-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Camera & Verification Panel -->
+                        <div class="lg:col-span-5 nb-card bg-white p-5 sm:p-6 nb-shadow-6 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Presensi Kamera &amp; GPS</h3>
+                                    <p class="text-xs font-medium text-ink/75">Kamera Depan (Mobile) / Internal (Laptop)
+                                    </p>
+                                </div>
+                                <span id="cameraPolicyBadge"
+                                    class="nb-pill px-3 py-1 bg-[#FFFFFF] text-ink text-[11px] font-mono font-bold">
+                                    <i class="fa-solid fa-shield-halved mr-1"></i>FRONT/INTERNAL
+                                </span>
+                            </div>
+
+                            <!-- Live Video / Snapshot Frame -->
+                            <div
+                                class="relative rounded-[16px] overflow-hidden bg-[#1E104E] aspect-[4/3] nb-border nb-shadow-4 flex items-center justify-center">
+                                <video id="attVideo" autoplay playsinline muted
+                                    class="w-full h-full object-cover scale-x-[-1] hidden"></video>
+                                <canvas id="attCanvas" class="hidden"></canvas>
+                                <img id="attPhotoPreview" alt="Hasil Foto Absensi"
+                                    class="hidden w-full h-full object-cover" />
+
+                                <!-- Confirmed Photo Badge Overlay -->
+                                <div id="photoConfirmedBadge"
+                                    class="hidden absolute top-3 left-3 nb-pill px-3 py-1 bg-[#FFFFFF] text-ink text-[11px] font-mono font-bold nb-shadow-4">
+                                    <i class="fa-solid fa-circle-check mr-1"></i>FOTO TERKONFIRMASI
+                                </div>
+
+                                <!-- Switch Camera Button Overlay -->
+                                <button type="button" id="btnSwitchCamera" onclick="switchCameraFacingMode()"
+                                    title="Ganti Kamera Depan / Belakang"
+                                    class="absolute top-3 right-3 nb-pill px-2.5 py-1 bg-[#FFFFFF] text-ink text-[11px] font-mono font-bold nb-shadow-4 flex items-center gap-1.5 hover:bg-[#E8EDF2] transition z-10 cursor-pointer">
+                                    <i class="fa-solid fa-camera-rotate"></i>
+                                    <span id="cameraFacingLabel">Depan</span>
+                                </button>
+
+                                <!-- Initial / Permission / Fallback Placeholder -->
+                                <div id="cameraPlaceholder"
+                                    class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 bg-[#E8EDF2] text-ink">
+                                    <div
+                                        class="w-12 h-12 rounded-full bg-[#E8EDF2] nb-border flex items-center justify-center mb-2.5">
+                                        <i class="fa-solid fa-camera text-xl text-ink"></i>
+                                    </div>
+                                    <p id="cameraPlaceholderTitle" class="text-sm font-display text-ink">Kamera Siap
+                                        Diaktifkan</p>
+                                    <p id="cameraStatusMsg" class="text-xs font-medium text-ink/75 mt-1 max-w-xs">Klik
+                                        tombol "Aktifkan
+                                        Kamera" untuk memulai live preview wajah.</p>
+                                </div>
+
+                                <!-- QR Scan Overlay Frame -->
+                                <div id="qrScanOverlay"
+                                    class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
+                                    <div
+                                        class="w-48 h-48 border-4 border-[#E8EDF2] rounded-[18px] shadow-[0_0_0_9999px_rgba(17,17,17,0.55)] flex items-end justify-center pb-2">
+                                        <span
+                                            class="nb-pill text-[10px] font-mono font-bold bg-[#E8EDF2] text-ink px-2.5 py-0.5">Arahkan
+                                            QR
+                                            ID Card</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Camera Workflow Controls: Start -> Capture -> Retake / Confirm -->
+                            <div id="cameraControlBar" class="grid grid-cols-3 gap-2.5">
+                                <button type="button" id="btnStartCamera" onclick="startStrictFrontCamera()"
+                                    class="nb-btn py-2.5 px-3 bg-[#E8EDF2] text-ink text-xs font-bold flex items-center justify-center gap-1.5 nb-shadow-4">
+                                    <i class="fa-solid fa-video"></i>
+                                    <span>Aktifkan</span>
+                                </button>
+                                <button type="button" id="btnCapturePhoto" onclick="captureAttendancePhoto()"
+                                    class="nb-btn py-2.5 px-3 bg-[#1E104E] text-ink text-xs font-bold flex items-center justify-center gap-1.5 nb-shadow-4">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>Capture</span>
+                                </button>
+                                <button type="button" id="qrScanToggleBtn" onclick="toggleQrScannerMode()"
+                                    class="nb-btn py-2.5 px-3 bg-[#E8EDF2] text-ink text-xs font-bold flex items-center justify-center gap-1.5 nb-shadow-4">
+                                    <i class="fa-solid fa-qrcode"></i>
+                                    <span>Scan QR</span>
+                                </button>
+                            </div>
+
+                            <!-- Retake & Confirmation Sub-Bar (Visible after Capture) -->
+                            <div id="photoReviewBar"
+                                class="hidden grid grid-cols-2 gap-2.5 p-3 rounded-[14px] bg-[#E8EDF2] nb-border">
+                                <button type="button" onclick="retakeAttendancePhoto()"
+                                    class="nb-btn py-2 px-3 bg-[#E8EDF2] text-ink text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    <span>Retake Foto</span>
+                                </button>
+                                <button type="button" id="btnConfirmPhoto" onclick="confirmCapturedPhoto()"
+                                    class="nb-btn py-2 px-3 bg-[#FFFFFF] text-ink text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Konfirmasi Foto</span>
+                                </button>
+                            </div>
+
+                            <!-- Camera Permission / Fallback Alert Box (Shown only if camera blocked/unavailable) -->
+                            <div id="cameraFallbackBox"
+                                class="hidden p-3.5 rounded-[14px] bg-[#E8EDF2] nb-border space-y-2 text-xs">
+                                <div class="font-display text-ink flex items-center gap-1.5">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span>Kendala Akses Kamera Terdeteksi</span>
+                                </div>
+                                <p id="cameraFallbackReason" class="font-medium text-ink">Izin kamera ditolak atau
+                                    perangkat tidak
+                                    memiliki kamera internal.</p>
+                                <!-- Native camera / file fallback (bypasses Apps Script iframe getUserMedia block) -->
+                                <input type="file" id="cameraInput" accept="image/*" capture="user" class="hidden" />
+                                <div class="flex flex-wrap gap-2 pt-1">
+                                    <button type="button" onclick="triggerNativeCameraInput()"
+                                        class="nb-btn px-3 py-1.5 bg-[#FFFFFF] text-ink font-bold text-[11px] flex items-center gap-1.5">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Ambil Foto (Kamera Native)</span>
+                                    </button>
+                                    <button type="button" onclick="startStrictFrontCamera()"
+                                        class="nb-btn px-3 py-1.5 bg-white text-ink font-bold text-[11px]">
+                                        Coba Lagi Live
+                                    </button>
+                                    <button type="button" onclick="activateCameraFallbackMode()"
+                                        class="nb-btn px-3 py-1.5 bg-[#1E104E] text-white font-bold text-[11px]">
+                                        Gunakan Verifikasi GPS Darurat
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- GPS & Device Telemetry -->
+                            <div class="p-3.5 rounded-[14px] bg-[#E8EDF2] nb-border space-y-2 text-xs font-mono">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-ink/75"><i
+                                            class="fa-solid fa-location-dot mr-1.5"></i>Koordinat:</span>
+                                    <span id="gpsCoordText" class="font-bold text-ink">Mendeteksi...</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-ink/75"><i class="fa-solid fa-compass mr-1.5"></i>Jarak
+                                        Kantor:</span>
+                                    <span id="gpsDistanceText" class="font-bold text-ink">-</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-ink/75"><i
+                                            class="fa-solid fa-laptop mr-1.5"></i>Perangkat:</span>
+                                    <span id="cameraDeviceLabel" class="font-bold text-ink truncate max-w-[180px]">Belum
+                                        aktif</span>
+                                </div>
+                            </div>
+
+                            <!-- Attendance Submission Form -->
+                            <div class="space-y-3 pt-2 border-t-2 border-[#1E104E]">
+                                <div id="attEmployeeSelectWrapper">
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Karyawan (Scan QR /
+                                        Pilih)</label>
+                                    <select id="attEmployeeSelect"
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-bold bg-white text-ink"></select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Catatan Presensi
+                                        (Opsional)</label>
+                                    <input type="text" id="attNoteInput"
+                                        placeholder="Contoh: WFO Kantor Pusat / Tugas Luar..."
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-medium bg-white text-ink" />
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3 pt-1">
+                                    <button type="button" onclick="submitAttendanceAction('Masuk')"
+                                        class="nb-btn py-3 px-4 bg-[#FFFFFF] text-ink font-display text-xs sm:text-sm uppercase nb-shadow-4 flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-right-to-bracket"></i>
+                                        <span>Absen Masuk</span>
+                                    </button>
+                                    <button type="button" onclick="submitAttendanceAction('Pulang')"
+                                        class="nb-btn py-3 px-4 bg-[#1E104E] text-ink font-display text-xs sm:text-sm uppercase nb-shadow-4 flex items-center justify-center gap-2">
+                                        <i class="fa-solid fa-right-from-bracket"></i>
+                                        <span>Absen Pulang</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attendance History Log -->
+                        <div class="lg:col-span-7 nb-card bg-white p-5 sm:p-6 nb-shadow-6 flex flex-col">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Log Riwayat Kehadiran</h3>
+                                    <p class="text-xs font-medium text-ink/75">Senin–Kamis pulang 16:00 | Khusus Jumat
+                                        pulang 16:30</p>
+                                </div>
+                                <input type="date" id="attFilterDate" onchange="renderAttendanceList()"
+                                    class="nb-input px-3 py-2 text-xs font-mono font-bold text-ink bg-white" />
+                            </div>
+
+                            <!-- Desktop Table -->
+                            <div class="hidden md:block overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="border-b-2 border-[#1E104E] bg-[#E8EDF2] text-[11px] font-mono font-bold uppercase text-ink">
+                                            <th class="py-3 px-3">Tanggal / Hari</th>
+                                            <th class="py-3 px-3">Karyawan</th>
+                                            <th class="py-3 px-3">Masuk / Pulang</th>
+                                            <th class="py-3 px-3">Target</th>
+                                            <th class="py-3 px-3">Durasi</th>
+                                            <th class="py-3 px-3">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attTableBody" class="divide-y-2 divide-[#1E104E]/15 text-xs"></tbody>
+                                </table>
+                            </div>
+
+                            <!-- Mobile Cards -->
+                            <div id="attMobileCards" class="md:hidden space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 3: EMPLOYEE MANAGEMENT & QR CARD (ADMIN HRD ONLY)        -->
+                <!-- ================================================================ -->
+                <section id="sec-employees" class="app-section hidden space-y-6">
+                    <div class="nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="text-base font-display text-ink uppercase">Direktori Karyawan &amp; Kartu QR
+                                </h3>
+                                <p class="text-xs font-medium text-ink/75">Kelola struktur Pimpinan hingga Staf serta
+                                    cetak ID Card QR
+                                    Code</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <input type="text" id="empSearchInput" oninput="renderEmployeesList()"
+                                    placeholder="Cari nama, NIK, divisi..."
+                                    class="nb-input px-3.5 py-2 text-xs font-bold w-48 sm:w-56 bg-white" />
+                                <select id="empTierFilter" onchange="renderEmployeesList()"
+                                    class="nb-input px-3 py-2 text-xs font-bold bg-white">
+                                    <option value="">Semua Jenjang</option>
+                                    <option value="Pimpinan">Pimpinan</option>
+                                    <option value="Manajer">Manajer</option>
+                                    <option value="Supervisor">Supervisor</option>
+                                    <option value="Staf">Staf</option>
+                                    <option value="Magang/Kontrak">Magang/Kontrak</option>
+                                </select>
+                                <button onclick="openEmployeeModal()"
+                                    class="nb-btn px-4 py-2 bg-[#1E104E] text-ink text-xs font-bold flex items-center gap-2 nb-shadow-4">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Tambah Karyawan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Desktop Table -->
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="border-b-2 border-[#1E104E] bg-[#E8EDF2] text-[11px] font-mono font-bold uppercase text-ink">
+                                        <th class="py-3 px-3">ID / NIK</th>
+                                        <th class="py-3 px-3">Nama &amp; Email</th>
+                                        <th class="py-3 px-3">Jenjang</th>
+                                        <th class="py-3 px-3">Jabatan &amp; Divisi</th>
+                                        <th class="py-3 px-3">Ref. Gaji / Tunj</th>
+                                        <th class="py-3 px-3">Status</th>
+                                        <th class="py-3 px-3 text-right">Aksi &amp; QR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="empTableBody" class="divide-y-2 divide-[#1E104E]/15 text-xs"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Employee Cards -->
+                        <div id="empMobileCards" class="md:hidden space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 4: DAILY PERFORMANCE & AUTOMATIC SCORING                 -->
+                <!-- ================================================================ -->
+                <section id="sec-performance" class="app-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Input Laporan Harian -->
+                        <div class="lg:col-span-5 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <h3 class="text-base font-display text-ink uppercase">Laporan Aktivitas Harian</h3>
+                            <p class="text-xs font-medium text-ink/75 mt-0.5 mb-4">Skor kinerja dihitung otomatis
+                                berdasarkan jam
+                                kerja &amp; kelengkapan progres</p>
+
+                            <form id="performanceForm" class="space-y-4">
+                                <div id="perfEmpSelectWrap">
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Nama Karyawan</label>
+                                    <select id="perfEmpSelect"
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-bold bg-white"></select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Judul Aktivitas /
+                                        Tugas Utama</label>
+                                    <input type="text" id="perfTitleInput" required
+                                        placeholder="Contoh: Penyusunan Laporan Evaluasi Bulanan"
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-medium bg-white" />
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Deskripsi Output
+                                        &amp; Progres</label>
+                                    <textarea id="perfDescInput" rows="3" required
+                                        placeholder="Jelaskan rincian pekerjaan yang diselesaikan hari ini..."
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-medium bg-white"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Progres
+                                            (%)</label>
+                                        <input type="number" id="perfProgressInput" min="0" max="100" value="100"
+                                            required
+                                            class="nb-input w-full px-3.5 py-2.5 text-sm font-mono font-bold bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Status
+                                            Tugas</label>
+                                        <select id="perfStatusInput"
+                                            class="nb-input w-full px-3.5 py-2.5 text-sm font-bold bg-white">
+                                            <option value="Selesai">Selesai</option>
+                                            <option value="Berjalan">Berjalan</option>
+                                            <option value="Tertunda">Tertunda</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="p-3 rounded-[14px] bg-[#E8EDF2] nb-border text-xs font-medium text-ink">
+                                    <strong class="font-display">Formula Transparan:</strong> Skor Kehadiran &amp;
+                                    Durasi (Sen–Kam
+                                    08:00–16:00, Jumat 08:00–16:30) + Skor Kelengkapan Laporan.
+                                </div>
+
+                                <button type="submit"
+                                    class="nb-btn w-full py-3 px-4 bg-[#FFFFFF] text-ink font-display text-xs sm:text-sm uppercase nb-shadow-4">
+                                    Simpan &amp; Hitung Skor Otomatis
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Papan Pantau Skor & Log Kinerja -->
+                        <div class="lg:col-span-7 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Rekap Kinerja &amp; Skor</h3>
+                                    <p class="text-xs font-medium text-ink/75">Hasil penilaian otomatis harian</p>
+                                </div>
+                            </div>
+
+                            <div class="hidden md:block overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="border-b-2 border-[#1E104E] bg-[#FFFFFF] text-[11px] font-mono font-bold uppercase text-ink">
+                                            <th class="py-3 px-3">Tanggal</th>
+                                            <th class="py-3 px-3">Karyawan</th>
+                                            <th class="py-3 px-3">Aktivitas</th>
+                                            <th class="py-3 px-3">Progres</th>
+                                            <th class="py-3 px-3">Skor Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="perfTableBody" class="divide-y-2 divide-[#1E104E]/15 text-xs"></tbody>
+                                </table>
+                            </div>
+
+                            <div id="perfMobileCards" class="md:hidden space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 5: PAYROLL MANAGEMENT (OPSIONAL + POTONGAN GAJI)         -->
+                <!-- ================================================================ -->
+                <section id="sec-payroll" class="app-section hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Input Payroll oleh Admin HRD -->
+                        <div class="lg:col-span-5 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="mb-4">
+                                <h3 class="text-base font-display text-ink uppercase">Penyusunan Penggajian</h3>
+                                <p class="text-xs font-medium text-ink/75">Gaji Pokok &amp; Tunjangan Kinerja bersifat
+                                    <strong>opsional</strong> sesuai jenjang jabatan, dilengkapi rincian potongan.
+                                </p>
+                            </div>
+
+                            <form id="payrollForm" class="space-y-4">
+                                <input type="hidden" id="payIdInput" />
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Periode
+                                            Bulan</label>
+                                        <input type="month" id="payPeriodInput" required
+                                            class="nb-input w-full px-3 py-2.5 text-sm font-mono font-bold bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Status
+                                            Payroll</label>
+                                        <select id="payStatusInput"
+                                            class="nb-input w-full px-3 py-2.5 text-sm font-bold bg-white">
+                                            <option value="Final">Final</option>
+                                            <option value="Draft">Draft</option>
+                                            <option value="Dibayar">Dibayar</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-mono font-bold text-ink mb-1">Pilih
+                                        Karyawan</label>
+                                    <select id="payEmpSelect" onchange="onPayrollEmployeeChange()" required
+                                        class="nb-input w-full px-3.5 py-2.5 text-sm font-bold bg-white"></select>
+                                    <p id="payEmpMetricsHint"
+                                        class="text-[11px] font-mono font-bold text-ink mt-1.5 bg-[#E8EDF2] px-2.5 py-1 rounded-lg nb-border">
+                                        Pilih karyawan untuk memuat kehadiran &amp; skor kinerja.</p>
+                                </div>
+
+                                <!-- Komponen Gaji Opsional -->
+                                <div class="p-3.5 rounded-[14px] bg-[#E8EDF2] nb-border space-y-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-display text-ink uppercase">Pendapatan
+                                            (Opsional)</span>
+                                        <span
+                                            class="nb-pill px-2 py-0.5 bg-[#E8EDF2] text-[10px] font-mono font-bold text-ink">Boleh
+                                            0</span>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-ink mb-1">Gaji Pokok (Rp) — <span
+                                                class="font-mono text-[11px] text-ink/70">Opsional</span></label>
+                                        <input type="number" id="payGajiPokokInput" min="0" step="1000"
+                                            oninput="recalcPayrollPreview()"
+                                            placeholder="0 (Kosongkan jika tidak berlaku)"
+                                            class="nb-input w-full px-3.5 py-2 text-sm font-mono font-bold bg-white" />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-ink mb-1">Tunjangan Kinerja (Rp) —
+                                            <span class="font-mono text-[11px] text-ink/70">Opsional</span></label>
+                                        <input type="number" id="payTunjanganInput" min="0" step="1000"
+                                            oninput="recalcPayrollPreview()"
+                                            placeholder="0 (Kosongkan jika tidak berlaku)"
+                                            class="nb-input w-full px-3.5 py-2 text-sm font-mono font-bold bg-white" />
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-bold text-ink mb-1">Lembur / Bonus Tambahan
+                                            (Rp)</label>
+                                        <input type="number" id="payLemburInput" min="0" step="1000"
+                                            oninput="recalcPayrollPreview()" placeholder="0"
+                                            class="nb-input w-full px-3.5 py-2 text-sm font-mono font-bold bg-white" />
+                                    </div>
+                                </div>
+
+                                <!-- Komponen Potongan Gaji Dinamis -->
+                                <div class="p-3.5 rounded-[14px] bg-[#E8EDF2]/40 nb-border space-y-2.5">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-display text-ink uppercase">Komponen Potongan
+                                            Gaji</span>
+                                        <button type="button" onclick="addDeductionRow()"
+                                            class="nb-btn px-2.5 py-1 bg-[#1E104E] text-ink text-[11px] font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-plus"></i>
+                                            <span>Tambah Potongan</span>
+                                        </button>
+                                    </div>
+                                    <div id="deductionRowsContainer" class="space-y-2"></div>
+                                </div>
+
+                                <!-- Live Ringkasan Kalkulasi -->
+                                <div
+                                    class="p-4 rounded-[14px] bg-[#E8EDF2] nb-border nb-shadow-4 text-ink space-y-1.5 text-xs font-mono">
+                                    <div class="flex justify-between font-bold">
+                                        <span>Total Pendapatan Bruto:</span>
+                                        <span id="previewBrutoText">Rp 0</span>
+                                    </div>
+                                    <div class="flex justify-between font-bold">
+                                        <span>Total Potongan:</span>
+                                        <span id="previewPotonganText">- Rp 0</span>
+                                    </div>
+                                    <div
+                                        class="flex justify-between text-sm font-display pt-2 border-t-2 border-[#1E104E]">
+                                        <span>GAJI BERSIH:</span>
+                                        <span id="previewNettoText">Rp 0</span>
+                                    </div>
+                                </div>
+
+                                <div class="flex gap-2.5">
+                                    <button type="submit"
+                                        class="nb-btn flex-1 py-3 px-4 bg-[#FFFFFF] text-ink font-display text-xs sm:text-sm uppercase nb-shadow-4">
+                                        Simpan Payroll
+                                    </button>
+                                    <button type="button" onclick="resetPayrollForm()"
+                                        class="nb-btn px-4 py-3 bg-white text-ink text-xs font-bold">
+                                        Reset
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Daftar Payroll Terproses -->
+                        <div class="lg:col-span-7 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Daftar Penggajian Karyawan
+                                    </h3>
+                                    <p class="text-xs font-medium text-ink/75">Klik Terbitkan Invoice untuk membuat slip
+                                        resmi</p>
+                                </div>
+                                <input type="month" id="payrollFilterPeriod" onchange="renderPayrollList()"
+                                    class="nb-input px-3 py-2 text-xs font-mono font-bold bg-white" />
+                            </div>
+
+                            <div class="hidden md:block overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr
+                                            class="border-b-2 border-[#1E104E] bg-[#1E104E] text-[11px] font-mono font-bold uppercase text-ink">
+                                            <th class="py-3 px-3">Periode</th>
+                                            <th class="py-3 px-3">Karyawan &amp; Jenjang</th>
+                                            <th class="py-3 px-3">Hadir / Skor</th>
+                                            <th class="py-3 px-3">Komponen</th>
+                                            <th class="py-3 px-3">Gaji Bersih</th>
+                                            <th class="py-3 px-3 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="payrollTableBody" class="divide-y-2 divide-[#1E104E]/15 text-xs"></tbody>
+                                </table>
+                            </div>
+
+                            <div id="payrollMobileCards" class="md:hidden space-y-3"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 6: INVOICE GENERATOR & EMAIL SENDER                      -->
+                <!-- ================================================================ -->
+                <section id="sec-invoices" class="app-section hidden space-y-6">
+                    <div class="nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                            <div>
+                                <h3 class="text-base font-display text-ink uppercase">Arsip Invoice &amp; Slip
+                                    Penggajian</h3>
+                                <p class="text-xs font-medium text-ink/75">Pratinjau dokumen profesional, cetak PDF, dan
+                                    kirim ke email
+                                    karyawan</p>
+                            </div>
+                        </div>
+
+                        <div class="hidden md:block overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="border-b-2 border-[#1E104E] bg-[#E8EDF2] text-[11px] font-mono font-bold uppercase text-ink">
+                                        <th class="py-3 px-3">No. Invoice</th>
+                                        <th class="py-3 px-3">Periode</th>
+                                        <th class="py-3 px-3">Penerima</th>
+                                        <th class="py-3 px-3">Total Nominal</th>
+                                        <th class="py-3 px-3">Status Email</th>
+                                        <th class="py-3 px-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoiceTableBody" class="divide-y-2 divide-[#1E104E]/15 text-xs"></tbody>
+                            </table>
+                        </div>
+
+                        <div id="invoiceMobileCards" class="md:hidden space-y-3"></div>
+                    </div>
+                </section>
+
+                <!-- ================================================================ -->
+                <!-- SECTION 7: REPORTS, CSV EXPORT & SETTINGS (ADMIN HRD ONLY)       -->
+                <!-- ================================================================ -->
+                <section id="sec-reports" class="app-section hidden space-y-6">
+                    <!-- Export CSV Reports Card -->
+                    <div class="nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                        <h3 class="text-base font-display text-ink uppercase">Ekspor Laporan Analitik (CSV)</h3>
+                        <p class="text-xs font-medium text-ink/75 mt-0.5 mb-4">Unduh rekapitulasi data siap olah untuk
+                            audit dan
+                            pelaporan manajemen</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <button onclick="exportReportCSV('attendance')"
+                                class="nb-btn p-4 bg-[#1E104E] text-ink text-left flex items-center gap-3.5 nb-shadow-4">
+                                <div
+                                    class="w-11 h-11 rounded-[12px] bg-white nb-border text-ink flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-file-csv text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-display">Rekap Absensi</div>
+                                    <div class="text-xs font-medium">Unduh log masuk, pulang &amp; GPS (.csv)</div>
+                                </div>
+                            </button>
+
+                            <button onclick="exportReportCSV('performance')"
+                                class="nb-btn p-4 bg-[#FFFFFF] text-ink text-left flex items-center gap-3.5 nb-shadow-4">
+                                <div
+                                    class="w-11 h-11 rounded-[12px] bg-white nb-border text-ink flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-chart-column text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-display">Evaluasi Kinerja</div>
+                                    <div class="text-xs font-medium">Unduh laporan aktivitas &amp; skor (.csv)</div>
+                                </div>
+                            </button>
+
+                            <button onclick="exportReportCSV('payroll')"
+                                class="nb-btn p-4 bg-[#E8EDF2] text-ink text-left flex items-center gap-3.5 nb-shadow-4">
+                                <div
+                                    class="w-11 h-11 rounded-[12px] bg-white nb-border text-ink flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-sack-dollar text-lg"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-display">Laporan Penggajian</div>
+                                    <div class="text-xs font-medium">Unduh rincian gaji &amp; potongan (.csv)</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Configuration & RBAC Account Manager Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- System Configuration -->
+                        <div class="lg:col-span-6 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <h3 class="text-base font-display text-ink uppercase">Konfigurasi Jadwal, GPS &amp; Scoring
+                            </h3>
+                            <p class="text-xs font-medium text-ink/75 mb-4">Pengaturan operasional yang tersimpan di
+                                sheet Konfigurasi
+                            </p>
+
+                            <form id="configForm" class="space-y-3.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Nama
+                                            Perusahaan</label>
+                                        <input type="text" id="cfgNamaPerusahaan"
+                                            class="nb-input w-full px-3 py-2 text-xs font-bold bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Alamat
+                                            Perusahaan</label>
+                                        <input type="text" id="cfgAlamatPerusahaan"
+                                            class="nb-input w-full px-3 py-2 text-xs font-bold bg-white" />
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Jam Masuk</label>
+                                        <input type="time" id="cfgJamMasuk"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono font-bold bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Pulang
+                                            Sen–Kam</label>
+                                        <input type="time" id="cfgPulangSenKam"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono font-bold bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Pulang
+                                            Jumat</label>
+                                        <input type="time" id="cfgPulangJumat"
+                                            class="nb-input w-full px-3 py-2 bg-[#E8EDF2] text-xs font-mono font-bold" />
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Latitude
+                                            Kantor</label>
+                                        <input type="text" id="cfgLatKantor"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Longitude
+                                            Kantor</label>
+                                        <input type="text" id="cfgLngKantor"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Radius GPS
+                                            (m)</label>
+                                        <input type="number" id="cfgRadiusGps"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Bobot Hadir
+                                            (%)</label>
+                                        <input type="number" id="cfgBobotHadir"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Bobot Durasi
+                                            (%)</label>
+                                        <input type="number" id="cfgBobotDurasi"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-mono font-bold text-ink mb-1">Bobot Laporan
+                                            (%)</label>
+                                        <input type="number" id="cfgBobotLaporan"
+                                            class="nb-input w-full px-3 py-2 text-xs font-mono bg-white" />
+                                    </div>
+                                </div>
+
+                                <button type="submit"
+                                    class="nb-btn w-full py-2.5 px-4 bg-[#1E104E] text-ink font-display text-xs uppercase nb-shadow-4">
+                                    Simpan Konfigurasi Sistem
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- RBAC User Accounts Management -->
+                        <div class="lg:col-span-6 nb-card bg-white p-5 sm:p-6 nb-shadow-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-display text-ink uppercase">Manajemen Akun (Users)</h3>
+                                    <p class="text-xs font-medium text-ink/75">Sinkron langsung dengan sheet Users di
+                                        Google Spreadsheet
+                                    </p>
+                                </div>
+                                <button onclick="openUserAccountModal()"
+                                    class="nb-btn px-3.5 py-1.5 bg-[#FFFFFF] text-ink text-xs font-bold nb-shadow-4">
+                                    + Akun
+                                </button>
+                            </div>
+                            <div id="usersAccountList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR -->
+        <nav id="mobileBottomNav"
+            class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white text-ink border-t-2 border-[#1E104E] flex items-center justify-around py-2 px-1">
+            <button data-nav="dashboard"
+                class="mobile-nav-btn active flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[10px] font-bold">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span>Dashboard</span>
+            </button>
+            <button data-nav="attendance"
+                class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[10px] font-bold">
+                <i class="fa-solid fa-camera-retro text-base"></i>
+                <span>Absensi</span>
+            </button>
+            <button data-nav="performance"
+                class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[10px] font-bold">
+                <i class="fa-solid fa-bolt text-base"></i>
+                <span>Kinerja</span>
+            </button>
+            <button data-nav="invoices"
+                class="mobile-nav-btn flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[10px] font-bold">
+                <i class="fa-solid fa-file-invoice-dollar text-base"></i>
+                <span>Invoice</span>
+            </button>
+            <button id="mobileMoreMenuBtn"
+                class="flex flex-col items-center gap-1 py-1 px-2.5 rounded-xl text-[10px] font-bold">
+                <i class="fa-solid fa-bars text-base"></i>
+                <span>Menu</span>
+            </button>
+        </nav>
+
+        <!-- MOBILE SLIDE-OVER DRAWER -->
+        <div id="mobileDrawerOverlay" class="fixed inset-0 z-40 hidden bg-[#1E104E]/60 lg:hidden">
+            <div
+                class="w-72 max-w-[82vw] h-full bg-[#E8EDF2] text-ink border-r-2 border-[#1E104E] p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between pb-4 border-b-2 border-[#1E104E]">
+                        <span class="font-display text-lg uppercase">Attendly Menu</span>
+                        <button onclick="closeMobileDrawer()" class="nb-btn w-8 h-8 bg-[#E8EDF2] text-ink">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    <div id="mobileDrawerLinks" class="mt-4 space-y-2"></div>
+                </div>
+                <button onclick="logoutUser()"
+                    class="nb-btn w-full py-2.5 bg-[#1E104E] text-ink text-xs font-display uppercase nb-shadow-4">
+                    Keluar Sesi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL 1: FORM TAMBAH / EDIT KARYAWAN                                   -->
+    <!-- ====================================================================== -->
+    <div id="employeeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E104E]/60 p-4">
+        <div class="nb-card bg-white max-w-lg w-full p-6 nb-shadow-9 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-[#1E104E]">
+                <h3 id="empModalTitle" class="text-base font-display text-ink uppercase">Tambah Data Karyawan</h3>
+                <button onclick="closeModal('employeeModal')" class="nb-btn w-8 h-8 bg-[#E8EDF2] text-ink">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="employeeForm" class="mt-4 space-y-3.5 text-xs">
+                <input type="hidden" id="empIdField" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">NIK / Nomor Induk</label>
+                        <input type="text" id="empNikField" placeholder="Otomatis jika kosong"
+                            class="nb-input w-full px-3 py-2.5 font-mono bg-white" />
+                    </div>
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Jenjang Jabatan *</label>
+                        <select id="empTierField" required class="nb-input w-full px-3 py-2.5 font-bold bg-white">
+                            <option value="Pimpinan">Pimpinan</option>
+                            <option value="Manajer">Manajer</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Staf" selected>Staf</option>
+                            <option value="Magang/Kontrak">Magang/Kontrak</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-mono font-bold text-ink mb-1">Nama Lengkap &amp; Gelar *</label>
+                    <input type="text" id="empNameField" required
+                        class="nb-input w-full px-3 py-2.5 font-bold bg-white" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Email (Pengiriman Invoice)</label>
+                        <input type="email" id="empEmailField" placeholder="nama@perusahaan.id"
+                            class="nb-input w-full px-3 py-2.5 bg-white" />
+                    </div>
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Status Kepegawaian</label>
+                        <select id="empStatusKepegField" class="nb-input w-full px-3 py-2.5 font-bold bg-white">
+                            <option value="Tetap">Tetap</option>
+                            <option value="Kontrak">Kontrak</option>
+                            <option value="Magang">Magang</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Jabatan *</label>
+                        <input type="text" id="empJabatanField" required placeholder="Contoh: Kepala Bagian Hukum"
+                            class="nb-input w-full px-3 py-2.5 bg-white" />
+                    </div>
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Divisi / Unit *</label>
+                        <input type="text" id="empDivisiField" required placeholder="Contoh: Operasional"
+                            class="nb-input w-full px-3 py-2.5 bg-white" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Ref. Gaji Pokok (Opsional)</label>
+                        <input type="number" id="empGajiDefaultField" min="0" placeholder="0"
+                            class="nb-input w-full px-3 py-2.5 font-mono bg-white" />
+                    </div>
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Ref. Tunjangan (Opsional)</label>
+                        <input type="number" id="empTunjDefaultField" min="0" placeholder="0"
+                            class="nb-input w-full px-3 py-2.5 font-mono bg-white" />
+                    </div>
+                </div>
+
+                <div id="empCreateLoginBox" class="p-3 rounded-[14px] bg-[#E8EDF2]/40 nb-border space-y-2">
+                    <label class="flex items-center gap-2 font-bold text-ink cursor-pointer">
+                        <input type="checkbox" id="empAutoCreateUserCheck" class="w-4 h-4 accent-[#1E104E]" />
+                        <span>Sekaligus buat akun login Karyawan di sheet Users</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="empNewUsername" placeholder="Username login..."
+                            class="nb-input px-3 py-2 bg-white" />
+                        <input type="text" id="empNewPassword" placeholder="Password (default: 123)"
+                            class="nb-input px-3 py-2 bg-white" />
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t-2 border-[#1E104E]">
+                    <button type="button" onclick="closeModal('employeeModal')"
+                        class="nb-btn px-4 py-2.5 bg-white font-bold text-ink">Batal</button>
+                    <button type="submit"
+                        class="nb-btn px-5 py-2.5 bg-[#FFFFFF] text-ink font-display uppercase nb-shadow-4">Simpan
+                        Karyawan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL 2: GENERATOR KARTU QR CODE ID CARD KARYAWAN                      -->
+    <!-- ====================================================================== -->
+    <div id="qrCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E104E]/60 p-4">
+        <div class="nb-card bg-white max-w-sm w-full p-6 nb-shadow-9 text-center">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-[#1E104E]">
+                <h3 class="text-sm font-display text-ink uppercase">Kartu Identitas QR</h3>
+                <button onclick="closeModal('qrCardModal')" class="nb-btn w-8 h-8 bg-[#E8EDF2] text-ink">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="printableQrCard" class="my-5 p-6 rounded-[18px] bg-[#1E104E] text-ink nb-border nb-shadow-6">
+                <div
+                    class="nb-pill inline-block px-3 py-0.5 bg-[#E8EDF2] text-[10px] font-mono font-bold uppercase text-ink">
+                    ATTENDLY ID PASS</div>
+                <div id="qrCardCompany" class="text-[11px] font-mono font-bold text-ink mt-1.5 mb-4">Attendly HR System
+                </div>
+                <div class="bg-white p-3 rounded-[16px] nb-border inline-block mx-auto">
+                    <div id="qrCodeRenderTarget"></div>
+                </div>
+                <h4 id="qrCardName" class="text-base font-display mt-4 text-ink">Nama Karyawan</h4>
+                <p id="qrCardRole" class="text-xs font-bold text-ink mt-0.5">Jabatan</p>
+                <p id="qrCardId"
+                    class="nb-pill inline-block px-3 py-0.5 bg-white text-[11px] font-mono font-bold text-ink mt-2.5">
+                    EMP-0001</p>
+            </div>
+
+            <button onclick="printQrIdCard()"
+                class="nb-btn w-full py-2.5 px-4 bg-[#FFFFFF] text-ink text-xs font-display uppercase flex items-center justify-center gap-2 nb-shadow-4">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak / Simpan PDF ID Card</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL 3: PRATINJAU & CETAK INVOICE PENGGAJIAN                          -->
+    <!-- ====================================================================== -->
+    <div id="invoicePreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E104E]/60 p-4">
+        <div class="nb-card bg-white max-w-2xl w-full p-6 nb-shadow-9 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-[#1E104E] no-print">
+                <h3 class="text-base font-display text-ink uppercase">Pratinjau Dokumen Invoice</h3>
+                <button onclick="closeModal('invoicePreviewModal')" class="nb-btn w-8 h-8 bg-[#E8EDF2] text-ink">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="invoiceDocumentBody" class="my-4 p-6 sm:p-8 rounded-[18px] nb-border bg-white text-ink"></div>
+
+            <div class="flex flex-wrap justify-end gap-2.5 pt-3 border-t-2 border-[#1E104E] no-print">
+                <button id="modalSendEmailBtn"
+                    class="nb-btn px-4 py-2.5 bg-[#FFFFFF] text-ink text-xs font-bold flex items-center gap-2 nb-shadow-4">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Kirim ke Email Karyawan</span>
+                </button>
+                <button onclick="window.print()"
+                    class="nb-btn px-4 py-2.5 bg-[#E8EDF2] text-ink text-xs font-bold flex items-center gap-2 nb-shadow-4">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak / Simpan PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================== -->
+    <!-- MODAL 4: TAMBAH / EDIT AKUN LOGIN USER (ADMIN HRD)                     -->
+    <!-- ====================================================================== -->
+    <div id="userAccountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1E104E]/60 p-4">
+        <div class="nb-card bg-white max-w-md w-full p-6 nb-shadow-9">
+            <div class="flex items-center justify-between pb-3 border-b-2 border-[#1E104E]">
+                <h3 class="text-base font-display text-ink uppercase">Kelola Akun Login</h3>
+                <button onclick="closeModal('userAccountModal')" class="nb-btn w-8 h-8 bg-[#E8EDF2] text-ink">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="userAccountForm" class="mt-4 space-y-3 text-xs">
+                <input type="hidden" id="usrIdField" />
+                <div>
+                    <label class="block font-mono font-bold text-ink mb-1">Username *</label>
+                    <input type="text" id="usrUsernameField" required
+                        class="nb-input w-full px-3 py-2.5 font-bold bg-white" />
+                </div>
+                <div>
+                    <label class="block font-mono font-bold text-ink mb-1">Password *</label>
+                    <input type="text" id="usrPasswordField" required
+                        class="nb-input w-full px-3 py-2.5 font-mono bg-white" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Role Akses *</label>
+                        <select id="usrRoleField" class="nb-input w-full px-3 py-2.5 font-bold bg-white">
+                            <option value="Admin HRD">Admin HRD</option>
+                            <option value="Karyawan">Karyawan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-mono font-bold text-ink mb-1">Status Akun</label>
+                        <select id="usrStatusField" class="nb-input w-full px-3 py-2.5 font-bold bg-white">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-mono font-bold text-ink mb-1">Tautkan ke Data Karyawan</label>
+                    <select id="usrEmpLinkField" class="nb-input w-full px-3 py-2.5 font-bold bg-white"></select>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-3 border-t-2 border-[#1E104E]">
+                    <button type="button" onclick="closeModal('userAccountModal')"
+                        class="nb-btn px-4 py-2 bg-white font-bold">Batal</button>
+                    <button type="submit"
+                        class="nb-btn px-4 py-2 bg-[#1E104E] text-ink font-display uppercase nb-shadow-4">Simpan
+                        Akun</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/main.js" defer></script>
+</body>
+
+</html>

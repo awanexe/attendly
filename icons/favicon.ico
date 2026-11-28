@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="32" height="32" viewBox="0 0 32 32"
+     fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Attendly</title>
+  <desc id="desc">Fingerprint symbol for Attendly attendance and HR application.</desc>
+
+  <rect width="32" height="32" rx="7" fill="#1E104E"/>
+
+  <g stroke="#E8EDF2" stroke-width="1.55"
+     stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 6.2a9.1 9.1 0 0 0-9.1 9.1v1.1"/>
+    <path d="M16 9.1a6.2 6.2 0 0 0-6.2 6.2v2.3c0 2.4-.4 4.5-1.3 6.5"/>
+    <path d="M16 12a3.3 3.3 0 0 0-3.3 3.3v3.2c0 3-.5 5.4-1.6 7.5"/>
+    <path d="M16 6.2a9.1 9.1 0 0 1 9.1 9.1v1.1"/>
+    <path d="M16 9.1a6.2 6.2 0 0 1 6.2 6.2v2.3c0 2.4.4 4.5 1.3 6.5"/>
+    <path d="M16 12a3.3 3.3 0 0 1 3.3 3.3v3.2c0 3 .5 5.4 1.6 7.5"/>
+    <path d="M16 15.3v3.1c0 2.9-.3 5.4-1.1 7.6"/>
+  </g>
+</svg>

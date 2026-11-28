@@ -1,0 +1,274 @@
+/**
+ * ATTENDLY – Smart Attendance, Performance & Payroll Management
+ * Indigo Mist Design System
+ * File: css.html
+ */
+
+    :root {
+        --nb-canvas: #E8EDF2;
+        --nb-pink: #1E104E;
+        --nb-yellow: #E8EDF2;
+        --nb-mint: #FFFFFF;
+        --nb-lilac: #E8EDF2;
+        --nb-ink: #1E104E;
+        --nb-card: #FFFFFF;
+        --nb-border: 2px solid #1E104E;
+        --nb-radius-card: 18px;
+        --nb-shadow-4: 4px 4px 0px rgba(30, 16, 78, 0.12);
+        --nb-shadow-6: 6px 6px 0px rgba(30, 16, 78, 0.14);
+        --nb-shadow-9: 9px 9px 0px rgba(30, 16, 78, 0.16);
+    }
+
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background-color: var(--nb-canvas);
+        color: var(--nb-ink);
+        font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* Off-White Paper Canvas with Subtle 24px Grid */
+    .nb-canvas {
+        background-color: var(--nb-canvas);
+        background-image:
+            linear-gradient(to right, rgba(30, 16, 78, 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(30, 16, 78, 0.06) 1px, transparent 1px);
+        background-size: 24px 24px;
+    }
+
+    /* Neubrutalist Structural Primitives */
+    .nb-border {
+        border: var(--nb-border);
+    }
+
+    .nb-card {
+        border: var(--nb-border);
+        border-radius: var(--nb-radius-card);
+    }
+
+    .nb-pill {
+        border: var(--nb-border);
+        border-radius: 9999px;
+    }
+
+    .nb-sticker {
+        position: absolute;
+        border: var(--nb-border);
+        border-radius: 9999px;
+        box-shadow: 3px 3px 0px rgba(30, 16, 78, 0.12);
+        z-index: 10;
+    }
+
+    .nb-shadow-4 {
+        box-shadow: var(--nb-shadow-4);
+    }
+
+    .nb-shadow-6 {
+        box-shadow: var(--nb-shadow-6);
+    }
+
+    .nb-shadow-9 {
+        box-shadow: var(--nb-shadow-9);
+    }
+
+    /* Tactile Buttons */
+    .nb-btn {
+        border: var(--nb-border);
+        border-radius: 14px;
+        color: var(--nb-ink);
+        transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.14s ease;
+        cursor: pointer;
+    }
+
+    .nb-btn:hover {
+        transform: translate(-1.5px, -1.5px);
+        box-shadow: 5px 5px 0px rgba(30, 16, 78, 0.16);
+    }
+
+    .nb-btn:active {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0px rgba(30, 16, 78, 0.12);
+    }
+
+    /* Tactile Inputs & Selects */
+    .nb-input {
+        border: var(--nb-border);
+        border-radius: 14px;
+        color: var(--nb-ink);
+        transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .nb-input:focus {
+        outline: none;
+        box-shadow: 4px 4px 0px rgba(30, 16, 78, 0.14);
+        transform: translate(-1px, -1px);
+    }
+
+    /* ============================================================================
+   AUTO-EXPANDING DESKTOP SIDEBAR (Compact Icon Mode -> Hover Expand)
+   ============================================================================ */
+    .nb-sidebar {
+        width: 82px;
+        transition: width 0.28s cubic-bezier(0.25, 0.9, 0.3, 1), box-shadow 0.28s ease;
+        overflow: hidden;
+    }
+
+    .nb-sidebar:hover {
+        width: 268px;
+        box-shadow: 8px 0px 0px rgba(30, 16, 78, 0.12);
+    }
+
+    .nb-sidebar .sidebar-label {
+        opacity: 0;
+        max-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: opacity 0.2s ease, max-width 0.28s ease;
+    }
+
+    .nb-sidebar:hover .sidebar-label {
+        opacity: 1;
+        max-width: 190px;
+    }
+
+    /* Sidebar Navigation Items */
+    .nav-item {
+        border: 2px solid transparent;
+        color: var(--nb-ink);
+        transition: all 0.18s ease;
+    }
+
+    .nav-item:hover {
+        background-color: var(--nb-yellow);
+        border: var(--nb-border);
+        box-shadow: 3px 3px 0px rgba(30, 16, 78, 0.12);
+    }
+
+    .nav-item.active {
+        background-color: var(--nb-pink);
+        color: var(--nb-ink);
+        border: var(--nb-border);
+        box-shadow: 4px 4px 0px rgba(30, 16, 78, 0.14);
+    }
+
+    /* Mobile Bottom Navigation */
+    #mobileBottomNav {
+        padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav-btn {
+        color: var(--nb-ink);
+        border: 2px solid transparent;
+        transition: all 0.15s ease;
+    }
+
+    .mobile-nav-btn.active {
+        background-color: var(--nb-pink);
+        color: var(--nb-ink);
+        border: var(--nb-border);
+        box-shadow: 3px 3px 0px rgba(30, 16, 78, 0.12);
+    }
+
+    /* Section Entry Animation */
+    .app-section {
+        animation: nbPopIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes nbPopIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--nb-canvas);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #1E104E;
+        border-radius: 9999px;
+    }
+
+    /* Print Rules for PDF Invoice */
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #invoicePreviewModal,
+        #invoicePreviewModal #printableInvoiceArea,
+        #invoicePreviewModal #printableInvoiceArea * {
+            visibility: visible;
+        }
+
+        #invoicePreviewModal {
+            position: fixed;
+            inset: 0;
+            background: #FFFFFF !important;
+            padding: 0 !important;
+        }
+
+        #printableInvoiceArea {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+
+    /* Indigo primary surfaces use white foreground for reliable contrast. */
+    [class*="bg-[#1E104E]"],
+    .nav-item.active,
+    .mobile-nav-btn.active {
+        color: #FFFFFF !important;
+    }
+
+    /* Keyboard focus remains visible against all three palette surfaces. */
+    .nb-btn:focus-visible,
+    .nb-input:focus-visible,
+    .nav-item:focus-visible,
+    .mobile-nav-btn:focus-visible {
+        outline: 3px solid rgba(30, 16, 78, 0.38);
+        outline-offset: 3px;
+    }
+
+    .nb-input {
+        background-color: #FFFFFF;
+    }
+
+    .nb-input::placeholder {
+        color: rgba(30, 16, 78, 0.52);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
